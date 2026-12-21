@@ -22,9 +22,13 @@ export async function callBackend(path: string, init: RequestInit = {}): Promise
         "Content-Type": response.headers.get("Content-Type") ?? "application/json",
         "Cache-Control": "no-store, no-transform",
         "X-Accel-Buffering": "no",
+        "X-Request-ID": response.headers.get("X-Request-ID") ?? "",
       },
     });
-  } catch {
+  } catch (error) {
+    // Only the error's name: details could include the request itself.
+    const name = error instanceof Error ? error.name : "unknown";
+    if (name !== "AbortError") console.error(JSON.stringify({ level: "ERROR", message: "api_unreachable", error_type: name }));
     return Response.json({ detail: "The API is unavailable." }, { status: 502 });
   }
 }

@@ -5,6 +5,7 @@ maximum budget before calling OpenAI and is corrected to the real cost afterward
 so simultaneous requests cannot slip past the cap together.
 """
 
+import logging
 import math
 import os
 from collections.abc import Iterable
@@ -35,6 +36,8 @@ LONG_CONTEXT_TOKENS = 272_000
 EMBEDDING_PRICES = {"text-embedding-3-small": 0.02}
 
 MAX_PDF_TOKENS = 1_000_000
+
+logger = logging.getLogger("chatbot.limits")
 
 
 def embedding_cost(tokens: int) -> int:
@@ -122,8 +125,8 @@ class Reservation:
         with anyio.CancelScope(shield=True):
             try:
                 await get_persistence().adjust_spend(self.owner_sub, self.day, actual - self.amount)
-            except Exception as error:
-                print(f"Could not settle a spending reservation: {type(error).__name__}")
+            except Exception:
+                logger.exception("spend_settlement_failed")
 
 
 async def reserve_spend(owner_sub: str, amount: int, limits: Limits) -> Reservation:

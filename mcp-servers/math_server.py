@@ -3,7 +3,7 @@
 from mcp.server.fastmcp import FastMCP
 
 
-mcp = FastMCP("Math Server")
+mcp = FastMCP("Math Server", log_level="WARNING")
 
 
 @mcp.tool()

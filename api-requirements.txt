@@ -7,3 +7,4 @@ langgraph-checkpoint-postgres==3.1.2
 psycopg[binary,pool]==3.3.6
 qdrant-client==1.19.1
 PyJWT[crypto]==2.14.0
+sentry-sdk==3.1.0

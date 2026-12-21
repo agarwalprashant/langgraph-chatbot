@@ -16,7 +16,7 @@ from urllib3.exceptions import NewConnectionError
 from urllib3.util.connection import create_connection
 
 
-mcp = FastMCP("Web Research Server")
+mcp = FastMCP("Web Research Server", log_level="WARNING")
 
 PRIVATE_ADDRESS_ERROR = "Private or local network addresses cannot be fetched."
 NAT64_NETWORK = ipaddress.ip_network("64:ff9b::/96")

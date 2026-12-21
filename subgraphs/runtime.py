@@ -43,7 +43,9 @@ def _record_event(
         **details,
     }
     _EVENTS.append(record)
-    logger.info("subgraph_event=%s", record)
+    level = {"failed": logging.ERROR, "timed_out": logging.WARNING}.get(event, logging.INFO)
+    # Inside an except block, exc_info adds the error's type and location.
+    logger.log(level, "subgraph_event", extra=record, exc_info=level == logging.ERROR)
 
 
 def get_observability_events(

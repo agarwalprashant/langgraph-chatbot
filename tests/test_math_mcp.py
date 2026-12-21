@@ -187,6 +187,13 @@ def test_backend_uses_mcp_tools_instead_of_local_math_weather_stock_web_and_job_
     assert "search_jobs" in tool_names
 
 
+def test_finance_server_receives_its_api_key_without_an_env_file():
+    import langgraph_backend
+
+    # MCP starts servers with a minimal environment, so the key must be passed on.
+    assert "ALPHA_VANTAGE_API_KEY" in langgraph_backend._MCP_SERVER_CONFIGS["finance"]["env"]
+
+
 def test_mcp_startup_isolates_a_failed_server_from_healthy_servers():
     import langgraph_backend
 

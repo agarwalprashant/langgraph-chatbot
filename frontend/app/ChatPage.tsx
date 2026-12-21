@@ -128,7 +128,7 @@ export default function ChatPage() {
           const event = eventText.match(/^event: (.+)$/m)?.[1];
           const dataText = eventText.match(/^data: (.+)$/m)?.[1];
           if (!event || !dataText) continue;
-          const data = JSON.parse(dataText) as { content?: string; message?: string; thread_id?: string };
+          const data = JSON.parse(dataText) as { content?: string; message?: string; request_id?: string };
 
           if (event === "token" && data.content) {
             setMessages((current) => {
@@ -138,7 +138,10 @@ export default function ChatPage() {
               return [...current.slice(0, -1), { ...last, content: last.content + data.content }];
             });
           }
-          if (event === "error") setError(data.message ?? "Response complete nahi ho saka.");
+          if (event === "error") {
+            const errorId = data.request_id ? ` (Error ID: ${data.request_id})` : "";
+            setError((data.message ?? "Response complete nahi ho saka.") + errorId);
+          }
         }
       }
       await loadThreads();
