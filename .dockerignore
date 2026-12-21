@@ -1,0 +1,11 @@
+# Ignore everything, then allow only what the Dockerfile copies.
+*
+!*.py
+!requirements.txt
+!api-requirements.txt
+!evals
+!mcp-servers
+!scripts
+!subgraphs
+**/__pycache__
+**/.env*

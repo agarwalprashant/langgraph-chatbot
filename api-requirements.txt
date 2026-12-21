@@ -1,0 +1,9 @@
+# Install after the tutorial's existing dependencies.
+-r requirements.txt
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+python-multipart==0.0.20
+langgraph-checkpoint-postgres==3.1.2
+psycopg[binary,pool]==3.3.6
+qdrant-client==1.19.1
+PyJWT[crypto]==2.14.0
