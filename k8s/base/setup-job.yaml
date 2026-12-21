@@ -1,0 +1,33 @@
+# Runs once per release to create tables and the Qdrant collection. Both scripts are safe
+# to run again. A Job cannot be edited, so delete the old one before applying a new release.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: setup
+spec:
+  backoffLimit: 5 # retries while the databases are still starting
+  template:
+    metadata:
+      labels: { app: setup, uses-stores: "true" }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: setup
+          image: chatbot-api
+          command: [sh, -c, "python scripts/setup_postgres.py && python scripts/setup_qdrant.py"]
+          envFrom:
+            - configMapRef: { name: api-config }
+            - secretRef: { name: api-secrets }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

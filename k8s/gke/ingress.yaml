@@ -1,0 +1,39 @@
+# The only public entry point: a Google load balancer with HTTPS, in front of the frontend.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chatbot
+  annotations:
+    kubernetes.io/ingress.class: gce
+    kubernetes.io/ingress.global-static-ip-name: chatbot-ip
+    networking.gke.io/managed-certificates: chatbot
+    networking.gke.io/v1beta1.FrontendConfig: chatbot
+spec:
+  defaultBackend:
+    service:
+      name: frontend
+      port: { number: 80 }
+---
+# Google issues and renews the certificate once the domain points at the static IP.
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: chatbot
+spec:
+  domains: [APP_DOMAIN]
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: chatbot
+spec:
+  redirectToHttps: { enabled: true }
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: frontend
+spec:
+  timeoutSec: 300 # the default of 30 seconds would cut off long streamed replies
+  connectionDraining: { drainingTimeoutSec: 60 }
+  healthCheck: { type: HTTP, requestPath: /, port: 3000 }
