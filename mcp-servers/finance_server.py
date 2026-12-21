@@ -11,7 +11,7 @@ from mcp.server.fastmcp import FastMCP
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-mcp = FastMCP("Finance Server")
+mcp = FastMCP("Finance Server", log_level="WARNING")
 
 
 def fetch_stock_price(
@@ -25,7 +25,7 @@ def fetch_stock_price(
         return {
             "error": (
                 "Stock prices are unavailable because ALPHA_VANTAGE_API_KEY is not set. "
-                "Add it to the project's .env file and restart Streamlit."
+                "Set it and restart the API."
             )
         }
 

@@ -7,7 +7,7 @@ from ddgs import DDGS
 from mcp.server.fastmcp import FastMCP
 
 
-mcp = FastMCP("Career Data Server")
+mcp = FastMCP("Career Data Server", log_level="WARNING")
 
 
 def find_jobs(

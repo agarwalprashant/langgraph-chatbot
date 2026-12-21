@@ -6,7 +6,7 @@ import requests
 from mcp.server.fastmcp import FastMCP
 
 
-mcp = FastMCP("Weather Server")
+mcp = FastMCP("Weather Server", log_level="WARNING")
 
 WEATHER_DESCRIPTIONS = {
     0: "Clear sky",

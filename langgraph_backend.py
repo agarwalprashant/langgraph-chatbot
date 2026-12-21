@@ -109,6 +109,8 @@ _MCP_SERVER_CONFIGS = {
         "transport": "stdio",
         "command": sys.executable,
         "args": [str(_MCP_SERVERS_DIR / "finance_server.py")],
+        # MCP servers do not inherit our variables, and containers have no .env file.
+        "env": {"ALPHA_VANTAGE_API_KEY": os.getenv("ALPHA_VANTAGE_API_KEY", "")},
     },
     "web_research": {
         "transport": "stdio",

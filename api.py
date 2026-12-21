@@ -5,6 +5,7 @@ Run from this directory:
 """
 
 import json
+import logging
 import os
 import asyncio
 from contextlib import asynccontextmanager
@@ -17,6 +18,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage, HumanMessage
 from pydantic import BaseModel, Field
 
+import observability
 from auth import current_subject
 from langgraph_backend import (
     build_chatbot,
@@ -36,6 +38,8 @@ from persistence import get_persistence
 
 MAX_PDF_BYTES = 10_000_000
 
+logger = logging.getLogger("chatbot.api")
+
 
 class ChatRequest(BaseModel):
     """One message sent by the browser for a particular conversation."""
@@ -52,6 +56,10 @@ def _allowed_origins() -> list[str]:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Open PostgreSQL on the serving event loop and release it on shutdown."""
+    observability.configure()
+    for server, state in get_mcp_server_status().items():
+        if state["status"] == "unavailable":
+            logger.error("mcp_server_unavailable", extra={"server": server})
     app.state.limits = Limits.from_env()
     persistence = get_persistence()
     await persistence.open()
@@ -70,6 +78,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(observability.RequestLogMiddleware)  # added last, so it wraps everything
 
 
 Subject = Annotated[str, Depends(current_subject)]
@@ -213,15 +222,20 @@ async def stream_chat(
                     if text:
                         yield _sse("token", {"content": text})
             yield _sse("done", {"thread_id": thread_id})
-        except Exception as error:
-            # Log the detailed error server-side; keep browser output safe.
-            print(f"Chat stream failed for thread {thread_id}: {error}")
+        except Exception:
             detail = "The assistant could not complete this response."
             if meter.exceeded:
+                logger.warning("reply_over_budget", extra={"thread_id": thread_id})
                 detail = "This reply became too long to finish. Try a simpler question or a new chat."
-            yield _sse("error", {"message": detail})
+            else:
+                logger.exception("reply_failed", extra={"thread_id": thread_id})
+            yield _sse(
+                "error", {"message": detail, "request_id": observability.request_id.get()}
+            )
         finally:
-            await reservation.settle(meter.charge())
+            cost = meter.charge()
+            logger.info("reply_finished", extra={"thread_id": thread_id, "cost_micro_usd": cost})
+            await reservation.settle(cost)
 
     return StreamingResponse(
         events(),
