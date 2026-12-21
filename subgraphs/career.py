@@ -35,8 +35,7 @@ def build_career_subgraph(
                     content=(
                         "You are a Career Agent. Help users discover and evaluate public job "
                         "opportunities. When the user asks about their uploaded resume or CV, "
-                        "call search_knowledge_base with thread_id="
-                        f"'{state['thread_id']}'. Use search_jobs to discover relevant public "
+                        "call search_knowledge_base. Use search_jobs to discover relevant public "
                         "listings, and fetch_web_page only when a listing's snippet is "
                         "insufficient to compare requirements. Clearly separate verified "
                         "evidence from inferred fit, include source URLs, and identify skill "
