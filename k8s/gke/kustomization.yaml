@@ -1,0 +1,41 @@
+# Production on GKE Autopilot. Replace every value written in CAPITALS_LIKE_THIS.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: chatbot
+resources:
+  - ../base
+  - ingress.yaml
+  - secrets.yaml
+  - network-policy.yaml
+images:
+  # Use the git commit as the tag, never "latest", so you know what runs and can roll back.
+  - name: chatbot-api
+    newName: REGION-docker.pkg.dev/PROJECT_ID/chatbot/api
+    newTag: GIT_COMMIT
+  - name: chatbot-frontend
+    newName: REGION-docker.pkg.dev/PROJECT_ID/chatbot/frontend
+    newTag: GIT_COMMIT
+configMapGenerator:
+  - name: api-config
+    literals:
+      - QDRANT_URL=https://QDRANT_CLOUD_HOST:6333
+      - AUTH0_ISSUER_URL=https://AUTH0_DOMAIN/
+      - AUTH0_AUDIENCE=AUTH0_API_AUDIENCE
+      - POSTGRES_POOL_MAX_SIZE=5
+      - LANGGRAPH_STRICT_MSGPACK=true
+      - SENTRY_ENVIRONMENT=production
+  - name: frontend-config
+    literals:
+      - APP_BASE_URL=https://APP_DOMAIN
+      - AUTH0_DOMAIN=AUTH0_DOMAIN
+      - AUTH0_CLIENT_ID=AUTH0_APP_CLIENT_ID
+      - AUTH0_AUDIENCE=AUTH0_API_AUDIENCE
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: frontend
+        annotations:
+          cloud.google.com/neg: '{"ingress": true}' # send traffic straight to the pods
+          cloud.google.com/backend-config: '{"default": "frontend"}'

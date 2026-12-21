@@ -1,0 +1,20 @@
+# Runs everything on your computer, databases included. Use ./k8s/local.sh to apply it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: chatbot
+resources:
+  - ../base
+  - stores.yaml
+images:
+  - { name: chatbot-api, newTag: local }
+  - { name: chatbot-frontend, newTag: local }
+# The generated names end in a hash of the content, so changing a value restarts the pods.
+configMapGenerator:
+  - name: api-config
+    literals:
+      - QDRANT_URL=http://qdrant:6333
+      - POSTGRES_POOL_MAX_SIZE=5
+      - LANGGRAPH_STRICT_MSGPACK=true
+  - name: frontend-config
+    literals:
+      - APP_BASE_URL=http://localhost:3000
